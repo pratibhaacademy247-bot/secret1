@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Hello, World!</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">Hello World!</h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Valentine's Escape Buttons</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #ffafbd, #ffc3a0);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 1rem;
+            width: 100%;
+            max-width: 600px;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 100%;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        h1 {
+            color: #d32f2f;
+            font-size: clamp(2.2rem, 7vw, 3.5rem);
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 0px rgba(255, 255, 255, 0.8);
+            position: relative;
+            display: inline-block;
+            line-height: 1.2;
+            padding: 0 0.5rem;
+        }
+        
+        h1:after {
+            content: "❤";
+            position: absolute;
+            top: -5px;
+            right: -30px;
+            font-size: clamp(1.5rem, 5vw, 2.5rem);
+            animation: heartbeat 1.5s infinite;
+        }
+        
+        .subtitle {
+            color: #880e4f;
+            font-size: clamp(1rem, 4vw, 1.5rem);
+            margin-bottom: 1.5rem;
+            font-style: italic;
+            padding: 0 0.5rem;
+            line-height: 1.3;
+        }
+        
+        .buttons-container {
+            position: relative;
+            width: 100%;
+            height: 60vh;
+            min-height: 300px;
+            max-height: 500px;
+            margin: 1rem auto;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            touch-action: none;
+        }
+        
+        .button {
+            position: absolute;
+            padding: clamp(15px, 4vw, 20px) clamp(30px, 8vw, 40px);
+            font-size: clamp(1.3rem, 4vw, 1.8rem);
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+            z-index: 5;
+            width: auto;
+            white-space: nowrap;
+            touch-action: manipulation;
+            will-change: transform, left, top;
+        }
+        
+        .button:active {
+            transform: scale(0.95);
+        }
+        
+        #button1 {
+            background: linear-gradient(45deg, #e53935, #ff6f60);
+            color: white;
+            top: 30%;
+            left: 10%;
+        }
+        
+        #button2 {
+            background: linear-gradient(45deg, #c2185b, #f48fb1);
+            color: white;
+            top: 50%;
+            right: 10%;
+        }
+        
+        .message {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: clamp(1rem, 3vw, 1.5rem);
+            border-radius: 20px;
+            margin-top: 1rem;
+            font-size: clamp(1rem, 3.5vw, 1.3rem);
+            color: #880e4f;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            display: none;
+            border-left: 6px solid #e53935;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        
+        .message.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: clamp(0.8rem, 2vw, 1rem);
+            border-radius: 15px;
+            margin-top: 1rem;
+            font-size: clamp(0.9rem, 3vw, 1.1rem);
+            color: #5d4037;
+            line-height: 1.4;
+        }
+        
+        /* Balloon styles - reduced on mobile */
+        .balloon {
+            position: absolute;
+            width: clamp(40px, 10vw, 60px);
+            height: clamp(50px, 12vw, 70px);
+            border-radius: 50%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .balloon:before {
+            content: "";
+            position: absolute;
+            width: 2px;
+            height: 40px;
+            background-color: rgba(255, 255, 255, 0.7);
+            top: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+        
+        .balloon1 { background-color: #ff4081; top: 85%; left: 5%; }
+        .balloon2 { background-color: #e53935; top: 10%; left: 5%; }
+        .balloon3 { background-color: #fdd835; top: 80%; left: 90%; }
+        .balloon4 { background-color: #8e24aa; top: 15%; left: 90%; }
+        .balloon5 { background-color: #43a047; top: 90%; left: 50%; display: none; }
+        .balloon6 { background-color: #1e88e5; top: 20%; left: 70%; display: none; }
+        
+        /* Show fewer balloons on mobile */
+        @media (min-width: 768px) {
+            .balloon5, .balloon6 { display: block; }
+        }
+        
+        .heart {
+            position: absolute;
+            color: #ff4081;
+            font-size: clamp(1.5rem, 4vw, 2rem);
+            z-index: 1;
+            animation: float 6s infinite ease-in-out;
+            pointer-events: none;
+            will-change: transform;
+        }
+        
+        .footer {
+            margin-top: auto;
+            padding-top: 1rem;
+            color: #5d4037;
+            font-size: clamp(0.8rem, 2.5vw, 1.1rem);
+            text-align: center;
+            z-index: 10;
+            line-height: 1.3;
+        }
+        
+        /* Animations */
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes balloonFloat {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0deg); }
+        }
+        
+        /* Apply balloon animation */
+        .balloon {
+            animation: balloonFloat 5s infinite ease-in-out;
+            will-change: transform;
+        }
+        
+        .balloon1 { animation-delay: 0s; }
+        .balloon2 { animation-delay: 0.5s; }
+        .balloon3 { animation-delay: 1s; }
+        .balloon4 { animation-delay: 1.5s; }
+        .balloon5 { animation-delay: 2s; }
+        .balloon6 { animation-delay: 2.5s; }
+        
+        /* Performance optimizations */
+        .buttons-container, .button {
+            transform: translateZ(0);
+            backface-visibility: hidden;
+        }
+        
+        /* Mobile-specific optimizations */
+        @media (max-width: 480px) {
+            .container {
+                padding: 0.5rem;
+            }
+            
+            .buttons-container {
+                height: 50vh;
+                min-height: 250px;
+                margin: 0.5rem auto;
+            }
+            
+            #button1, #button2 {
+                padding: 12px 24px;
+                font-size: 1.2rem;
+            }
+            
+            .balloon:before {
+                height: 30px;
+            }
+            
+            .heart {
+                font-size: 1.3rem;
+            }
+        }
+        
+        @media (max-height: 600px) {
+            .buttons-container {
+                height: 45vh;
+                min-height: 200px;
+            }
+            
+            h1 {
+                margin-bottom: 0.3rem;
+            }
+            
+            .subtitle {
+                margin-bottom: 0.8rem;
+            }
+        }
+        
+        /* Landscape mode optimization */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .container {
+                flex-direction: row;
+                flex-wrap: wrap;
+                justify-content: space-around;
+                align-items: center;
+            }
+            
+            .header-section {
+                width: 40%;
+                padding-right: 1rem;
+            }
+            
+            .buttons-container {
+                width: 55%;
+                height: 80vh;
+            }
+            
+            .instructions, .message, .footer {
+                width: 100%;
+            }
+            
+            .balloon2, .balloon4 {
+                display: none;
+            }
+        }
+        
+        /* Prevent text selection on buttons */
+        .button::selection {
+            background: transparent;
+        }
+        
+        .button::-moz-selection {
+            background: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header-section">
+            <h1>Valentine's Escape</h1>
+            <p class="subtitle">Try to tap the buttons... if you can! 💘</p>
+        </div>
+        
+        <div class="buttons-container" id="buttonsContainer">
+            <button class="button" id="button1">Be My Valentine? ❤️</button>
+            <button class="button" id="button2">Love Me? 💕</button>
+        </div>
+        
+        <div class="instructions">
+            <i class="fas fa-info-circle"></i> These buttons are shy! Try to tap them, but they'll run away. Keep trying to catch them!
+        </div>
+        
+        <div class="message" id="message">
+            You caught me! Okay, I'll be your Valentine! Happy Valentine's Day! 💖
+        </div>
+        
+        <div class="footer">
+            Made with ❤️ for Valentine's Day | Tap to catch the buttons!
+        </div>
+    </div>
+    
+    <!-- Decorative balloons -->
+    <div class="balloon balloon1"></div>
+    <div class="balloon balloon2"></div>
+    <div class="balloon balloon3"></div>
+    <div class="balloon balloon4"></div>
+    <div class="balloon balloon5"></div>
+    <div class="balloon balloon6"></div>
+    
+    <!-- Floating hearts -->
+    <div class="heart" style="top: 15%; left: 20%;">❤</div>
+    <div class="heart" style="top: 25%; left: 80%;">❤</div>
+    <div class="heart" style="top: 75%; left: 15%;">❤</div>
+    <div class="heart" style="top: 90%; left: 75%;">❤</div>
+    <div class="heart" style="top: 60%; left: 40%;">❤</div>
+
+    <script>
+        (function() {
+            'use strict';
+            
+            // DOM Elements
+            const button1 = document.getElementById('button1');
+            const button2 = document.getElementById('button2');
+            const buttonsContainer = document.getElementById('buttonsContainer');
+            const message = document.getElementById('message');
+            
+            // Configuration
+            const MOBILE_BREAKPOINT = 768;
+            const ESCAPE_DISTANCE = 120; // Distance at which buttons start moving away
+            const MIN_BUTTON_DISTANCE = 100; // Minimum distance between buttons
+            const CATCH_THRESHOLD = 3; // How many times to catch before showing message
+            
+            // State variables
+            let catchCount = 0;
+            let isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+            let containerRect, buttonWidth, buttonHeight;
+            let lastTapTime = 0;
+            const TAP_DELAY = 300; // ms for double tap prevention
+            
+            // Initialize
+            function init() {
+                updateContainerMetrics();
+                setInitialButtonPositions();
+                setupEventListeners();
+                setupPerformanceOptimizations();
+                
+                // Handle orientation changes
+                window.addEventListener('orientationchange', function() {
+                    setTimeout(updateContainerMetrics, 100);
+                    setTimeout(setInitialButtonPositions, 200);
+                });
+                
+                // Handle window resize (debounced)
+                let resizeTimeout;
+                window.addEventListener('resize', function() {
+                    clearTimeout(resizeTimeout);
+                    resizeTimeout = setTimeout(function() {
+                        isMobile = window.innerWidth <= MOBILE_BREAKPOINT;
+                        updateContainerMetrics();
+                        keepButtonsInBounds();
+                    }, 250);
+                });
+            }
+            
+            // Update container metrics
+            function updateContainerMetrics() {
+                containerRect = buttonsContainer.getBoundingClientRect();
+                buttonWidth = button1.offsetWidth;
+                buttonHeight = button1.offsetHeight;
+            }
+            
+            // Set initial button positions
+            function setInitialButtonPositions() {
+                const positions = calculateInitialPositions();
+                
+                button1.style.left = positions.button1.x + 'px';
+                button1.style.top = positions.button1.y + 'px';
+                
+                button2.style.left = positions.button2.x + 'px';
+                button2.style.top = positions.button2.y + 'px';
+                
+                // Remove any transition for initial positioning
+                button1.style.transition = 'none';
+                button2.style.transition = 'none';
+                
+                // Force reflow
+                button1.offsetHeight;
+                button2.offsetHeight;
+                
+                // Restore transition
+                button1.style.transition = '';
+                button2.style.transition = '';
+            }
+            
+            // Calculate initial positions that keep buttons separated
+            function calculateInitialPositions() {
+                const maxX = containerRect.width - buttonWidth - 10;
+                const maxY = containerRect.height - buttonHeight - 10;
+                
+                let button1X, button1Y, button2X, button2Y;
+                let attempts = 0;
+                
+                do {
+                    button1X = Math.floor(Math.random() * maxX) + 5;
+                    button1Y = Math.floor(Math.random() * maxY) + 5;
+                    
+                    button2X = Math.floor(Math.random() * maxX) + 5;
+                    button2Y = Math.floor(Math.random() * maxY) + 5;
+                    
+                    attempts++;
+                    
+                    // Fallback to predefined positions if random keeps failing
+                    if (attempts > 10) {
+                        if (isMobile) {
+                            button1X = 20;
+                            button1Y = containerRect.height * 0.3;
+                            button2X = maxX - 20;
+                            button2Y = containerRect.height * 0.6;
+                        } else {
+                            button1X = 50;
+                            button1Y = 100;
+                            button2X = maxX - 50;
+                            button2Y = 100;
+                        }
+                        break;
+                    }
+                    
+                } while (Math.abs(button1X - button2X) < MIN_BUTTON_DISTANCE && 
+                        Math.abs(button1Y - button2Y) < MIN_BUTTON_DISTANCE);
+                
+                return {
+                    button1: { x: button1X, y: button1Y },
+                    button2: { x: button2X, y: button2Y }
+                };
+            }
+            
+            // Setup event listeners
+            function setupEventListeners() {
+                // Mouse movement
+                buttonsContainer.addEventListener('mousemove', handlePointerMove);
+                
+                // Touch movement
+                buttonsContainer.addEventListener('touchmove', handleTouchMove, { passive: false });
+                
+                // Click/tap events with double-tap prevention
+                button1.addEventListener('click', handleButtonClick);
+                button2.addEventListener('click', handleButtonClick);
+                
+                // For mobile, also handle touchstart for better responsiveness
+                button1.addEventListener('touchstart', handleButtonTouch);
+                button2.addEventListener('touchstart', handleButtonTouch);
+                
+                // Prevent context menu on long press
+                buttonsContainer.addEventListener('contextmenu', function(e) {
+                    e.preventDefault();
+                    return false;
+                });
+            }
+            
+            // Handle pointer movement (mouse)
+            function handlePointerMove(e) {
+                moveButtonAway(button1, e.clientX, e.clientY);
+                moveButtonAway(button2, e.clientX, e.clientY);
+            }
+            
+            // Handle touch movement
+            function handleTouchMove(e) {
+                if (e.touches.length > 0) {
+                    const touch = e.touches[0];
+                    moveButtonAway(button1, touch.clientX, touch.clientY);
+                    moveButtonAway(button2, touch.clientX, touch.clientY);
+                    e.preventDefault();
+                }
+            }
+            
+            // Handle button click with double-tap prevention
+            function handleButtonClick(e) {
+                const currentTime = new Date().getTime();
+                const tapLength = currentTime - lastTapTime;
+                
+                if (tapLength < TAP_DELAY && tapLength > 0) {
+                    // Double tap detected, ignore
+                    e.preventDefault();
+                    return;
+                }
+                
+                lastTapTime = currentTime;
+                catchButton(e.currentTarget);
+            }
+            
+            // Handle button touch for mobile
+            function handleButtonTouch(e) {
+                // Prevent triggering both touch and click events
+                e.preventDefault();
+                
+                const currentTime = new Date().getTime();
+                const tapLength = currentTime - lastTapTime;
+                
+                if (tapLength < TAP_DELAY && tapLength > 0) {
+                    return;
+                }
+                
+                lastTapTime = currentTime;
+                catchButton(e.currentTarget);
+            }
+            
+            // Move button away from pointer
+            function moveButtonAway(button, pointerX, pointerY) {
+                if (!containerRect) updateContainerMetrics();
+                
+                const buttonRect = button.getBoundingClientRect();
+                const containerLeft = containerRect.left;
+                const containerTop = containerRect.top;
+                
+                // Calculate button center relative to container
+                const buttonCenterX = buttonRect.left - containerLeft + buttonRect.width/2;
+                const buttonCenterY = buttonRect.top - containerTop + buttonRect.height/2;
+                
+                // Calculate pointer position relative to container
+                const pointerRelX = pointerX - containerLeft;
+                const pointerRelY = pointerY - containerTop;
+                
+                // Calculate distance
+                const deltaX = pointerRelX - buttonCenterX;
+                const deltaY = pointerRelY - buttonCenterY;
+                const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                
+                // If pointer is too close, move button
+                if (distance < ESCAPE_DISTANCE) {
+                    // Calculate movement direction (opposite of pointer)
+                    const moveX = -deltaX * 0.8;
+                    const moveY = -deltaY * 0.8;
+                    
+                    // Get current position
+                    let currentX = parseFloat(button.style.left) || 0;
+                    let currentY = parseFloat(button.style.top) || 0;
+                    
+                    // Calculate new position
+                    let newX = currentX + moveX;
+                    let newY = currentY + moveY;
+                    
+                    // Keep within bounds
+                    newX = Math.max(5, Math.min(newX, containerRect.width - buttonWidth - 5));
+                    newY = Math.max(5, Math.min(newY, containerRect.height - buttonHeight - 5));
+                    
+                    // Apply with smooth transition
+                    button.style.transition = 'left 0.2s ease-out, top 0.2s ease-out';
+                    button.style.left = newX + 'px';
+                    button.style.top = newY + 'px';
+                    
+                    // Clear transition after movement
+                    setTimeout(() => {
+                        button.style.transition = '';
+                    }, 200);
+                }
+            }
+            
+            // Handle button catch
+            function catchButton(button) {
+                catchCount++;
+                
+                // Visual feedback
+                button.style.transform = 'scale(0.9)';
+                button.style.boxShadow = '0 0 20px #ff4081, 0 0 30px #ff4081';
+                button.style.transition = 'transform 0.1s, box-shadow 0.1s';
+                
+                // Show message after enough catches
+                if (catchCount >= CATCH_THRESHOLD) {
+                    showValentineMessage();
+                    catchCount = 0;
+                }
+                
+                // Reset button style
+                setTimeout(() => {
+                    button.style.transform = '';
+                    button.style.boxShadow = '';
+                }, 150);
+                
+                // Move button to random position after catch
+                setTimeout(() => {
+                    moveToRandomPosition(button);
+                }, 200);
+            }
+            
+            // Show Valentine message
+            function showValentineMessage() {
+                message.classList.add('show');
+                
+                // Center buttons for celebration
+                setTimeout(() => {
+                    const centerX = (containerRect.width - buttonWidth) / 2;
+                    const centerY = (containerRect.height - buttonHeight) / 2;
+                    
+                    button1.style.left = (centerX - buttonWidth - 20) + 'px';
+                    button1.style.top = centerY + 'px';
+                    
+                    button2.style.left = (centerX + buttonWidth + 20) + 'px';
+                    button2.style.top = centerY + 'px';
+                }, 300);
+                
+                // Hide message after delay
+                setTimeout(() => {
+                    message.classList.remove('show');
+                }, 4000);
+            }
+            
+            // Move button to random position
+            function moveToRandomPosition(button) {
+                const maxX = containerRect.width - buttonWidth - 10;
+                const maxY = containerRect.height - buttonHeight - 10;
+                
+                const newX = Math.floor(Math.random() * maxX) + 5;
+                const newY = Math.floor(Math.random() * maxY) + 5;
+                
+                button.style.left = newX + 'px';
+                button.style.top = newY + 'px';
+            }
+            
+            // Keep buttons within bounds (for resize/orientation changes)
+            function keepButtonsInBounds() {
+                const buttons = [button1, button2];
+                const maxX = containerRect.width - buttonWidth - 5;
+                const maxY = containerRect.height - buttonHeight - 5;
+                
+                buttons.forEach(button => {
+                    let x = parseFloat(button.style.left) || 0;
+                    let y = parseFloat(button.style.top) || 0;
+                    
+                    x = Math.max(5, Math.min(x, maxX));
+                    y = Math.max(5, Math.min(y, maxY));
+                    
+                    button.style.left = x + 'px';
+                    button.style.top = y + 'px';
+                });
+            }
+            
+            // Performance optimizations
+            function setupPerformanceOptimizations() {
+                // Reduce animation on low-end devices
+                if ('hardwareConcurrency' in navigator && navigator.hardwareConcurrency <= 4) {
+                    document.querySelectorAll('.heart, .balloon').forEach(el => {
+                        el.style.animationDuration = '8s';
+                    });
+                }
+                
+                // Reduce animations if prefers-reduced-motion is set
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                    document.querySelectorAll('.heart, .balloon').forEach(el => {
+                        el.style.animation = 'none';
+                    });
+                }
+            }
+            
+            // Initialize when DOM is loaded
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', init);
+            } else {
+                init();
+            }
+        })();
+    </script>
+</body>
+</html>
